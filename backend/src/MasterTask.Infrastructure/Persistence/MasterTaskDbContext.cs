@@ -3,11 +3,15 @@ using MasterTask.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using MasterTask.Application.Interfaces;
+
+
 
 namespace MasterTask.Infrastructure.Persistence;
 
 public sealed class MasterTaskDbContext
-    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
+   : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>,
+    IApplicationDbContext
 {
     public MasterTaskDbContext(
         DbContextOptions<MasterTaskDbContext> options)
@@ -23,6 +27,8 @@ public sealed class MasterTaskDbContext
     public DbSet<TaskItem> TaskItems => Set<TaskItem>();
 
     public DbSet<Comment> Comments => Set<Comment>();
+
+    public DbSet<TaskItem> Tasks => Set<TaskItem>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
