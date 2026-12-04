@@ -1,3 +1,4 @@
+using MasterTask.Domain.Entities;
 using MasterTask.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -5,10 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MasterTask.Infrastructure.Persistence;
 
-/// <summary>
-/// The EF Core database session for MasterTask.
-/// Entities and DbSet properties will be added in later steps.
-/// </summary>
 public sealed class MasterTaskDbContext
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
@@ -16,5 +13,23 @@ public sealed class MasterTaskDbContext
         DbContextOptions<MasterTaskDbContext> options)
         : base(options)
     {
+    }
+
+    // MasterTask tables
+    public DbSet<Project> Projects => Set<Project>();
+
+    public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
+
+    public DbSet<TaskItem> TaskItems => Set<TaskItem>();
+
+    public DbSet<Comment> Comments => Set<Comment>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        // Automatically load all entity configurations.
+        builder.ApplyConfigurationsFromAssembly(
+            typeof(MasterTaskDbContext).Assembly);
     }
 }
