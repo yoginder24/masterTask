@@ -7,6 +7,7 @@ using MasterTask.Application.Interfaces;
 
 
 
+
 namespace MasterTask.Infrastructure.Persistence;
 
 public sealed class MasterTaskDbContext
@@ -25,6 +26,8 @@ public sealed class MasterTaskDbContext
     public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
 
     public DbSet<TaskItem> TaskItems => Set<TaskItem>();
+
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     public DbSet<Comment> Comments => Set<Comment>();
 

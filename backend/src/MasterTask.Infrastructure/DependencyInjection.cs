@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using MasterTask.Application.Interfaces;
 
 namespace MasterTask.Infrastructure;
 
@@ -27,10 +28,29 @@ public static class DependencyInjection
                 "Set it in user secrets for development or as an environment variable in production.");
         }
 
+
+        services.AddScoped<IAuthService, AuthService>();
+
         services.AddDbContext<MasterTaskDbContext>(options =>
             options.UseSqlServer(
                 connectionString,
                 sqlOptions => sqlOptions.EnableRetryOnFailure()));
+        services.AddScoped<JwtTokenService>();
+
+        services.Configure<JwtSettings>(
+        configuration.GetSection(JwtSettings.SectionName));
+
+        services.AddOptions<JwtSettings>()
+            .Bind(configuration.GetSection(JwtSettings.SectionName))
+            .Validate(settings =>
+                !string.IsNullOrWhiteSpace(settings.Issuer) &&
+                !string.IsNullOrWhiteSpace(settings.Audience) &&
+                !string.IsNullOrWhiteSpace(settings.Key) &&
+                settings.Key.Length >= 64 &&
+                settings.AccessTokenExpirationMinutes > 0 &&
+                settings.RefreshTokenExpirationDays > 0,
+                "JWT configuration is invalid.")
+            .ValidateOnStart();
 
         services
             .AddIdentityCore<ApplicationUser>(options =>
@@ -48,7 +68,9 @@ public static class DependencyInjection
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             })
             .AddRoles<IdentityRole<Guid>>()
-            .AddEntityFrameworkStores<MasterTaskDbContext>();
+           .AddEntityFrameworkStores<MasterTaskDbContext>()
+            .AddSignInManager()
+           .AddDefaultTokenProviders();
 
 
         return services;

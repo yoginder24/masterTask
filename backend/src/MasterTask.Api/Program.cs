@@ -2,11 +2,50 @@ using MasterTask.Infrastructure;
 
 using MasterTask.Infrastructure.Persistence;
 
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using MasterTask.Infrastructure.Identity;
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Register services
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddControllers();
+
+var jwtSettings = builder.Configuration
+.GetSection(JwtSettings.SectionName)
+.Get<JwtSettings>()!;
+
+var jwtKey = Encoding.UTF8.GetBytes(jwtSettings.Key);
+
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+
+        options.DefaultChallengeScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            ValidIssuer = jwtSettings.Issuer,
+            ValidAudience = jwtSettings.Audience,
+
+            IssuerSigningKey = new SymmetricSecurityKey(jwtKey),
+
+            ClockSkew = TimeSpan.Zero
+        };
+    });
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<MasterTaskDbContext>();
 builder.Services.AddOpenApi();
@@ -25,6 +64,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 
