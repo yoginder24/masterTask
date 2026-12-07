@@ -1,7 +1,8 @@
-
 using MasterTask.Application.DTOs.Auth;
 using MasterTask.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace MasterTask.Api.Controllers;
 
@@ -62,5 +63,24 @@ public class AuthController : ControllerBase
             return Unauthorized(new { message = result.Error });
 
         return Ok(result.Data);
+    }
+
+    // GET: api/auth/me
+    [Authorize]
+    [HttpGet("me")]
+    public IActionResult GetCurrentUser()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        var email = User.FindFirstValue(ClaimTypes.Email)
+                    ?? User.FindFirstValue("email");
+
+        return Ok(new
+        {
+            UserId = userId,
+            Email = email,
+            Roles = User.FindAll(ClaimTypes.Role).Select(claim => claim.Value).Distinct().ToArray(),
+            IsAuthenticated = User.Identity?.IsAuthenticated
+        });
     }
 }

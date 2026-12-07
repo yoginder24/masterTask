@@ -1,4 +1,3 @@
-
 using System.Security.Cryptography;
 using System.Text;
 using MasterTask.Application.Common.Models;
@@ -59,6 +58,21 @@ public sealed class AuthService : IAuthService
                 result.Errors.Select(error => error.Description));
 
             return Result<AuthResponseDto>.Failure(errors);
+        }
+
+        var roleResult = await _userManager.AddToRoleAsync(
+            user,
+            IdentityRoles.User);
+
+        if (!roleResult.Succeeded)
+        {
+            await _userManager.DeleteAsync(user);
+
+            var errors = string.Join("; ",
+                roleResult.Errors.Select(error => error.Description));
+
+            return Result<AuthResponseDto>.Failure(
+                $"User was created but role assignment failed: {errors}");
         }
 
         var response = await CreateAuthResponseAsync(user, cancellationToken);
@@ -132,7 +146,8 @@ public sealed class AuthService : IAuthService
         var (accessToken, accessTokenExpiresAt) =
             _jwtTokenService.GenerateAccessToken(
                 user.Id,
-                user.Email!);
+                user.Email!,
+                await _userManager.GetRolesAsync(user));
 
         var refreshToken = Convert.ToBase64String(
             RandomNumberGenerator.GetBytes(64));

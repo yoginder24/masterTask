@@ -4,5 +4,5 @@ public enum ProjectRole
 {
     Owner = 1,
     Member = 2,
-    Admin = 2
+    Admin = 3
 }

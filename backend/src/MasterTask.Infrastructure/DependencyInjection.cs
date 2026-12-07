@@ -30,6 +30,7 @@ public static class DependencyInjection
 
 
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IRoleManagementService, RoleManagementService>();
 
         services.AddDbContext<MasterTaskDbContext>(options =>
             options.UseSqlServer(
