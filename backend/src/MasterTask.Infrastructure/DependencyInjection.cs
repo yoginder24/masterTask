@@ -36,6 +36,9 @@ public static class DependencyInjection
             options.UseSqlServer(
                 connectionString,
                 sqlOptions => sqlOptions.EnableRetryOnFailure()));
+        services.AddScoped<IApplicationDbContext>(provider =>
+            provider.GetRequiredService<MasterTaskDbContext>());
+        services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<JwtTokenService>();
 
         services.Configure<JwtSettings>(
